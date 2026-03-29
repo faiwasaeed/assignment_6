@@ -1,0 +1,107 @@
+review_text,sentiment
+"The hands-on labs were incredible — I finally understood gradient descent after implementing it from scratch.",1
+"Instructor explanations were crystal clear and the pacing was perfect for someone with no prior ML experience.",1
+"The curriculum is well-structured, progressing logically from fundamentals to advanced topics without gaps.",1
+"Career support sessions were genuinely helpful; I landed an interview within two months of completing the course.",1
+"The project-based approach made abstract concepts tangible — building real models is the best way to learn.",1
+"Technical difficulty was appropriately challenging. I was pushed but never lost.",1
+"The NLP module alone was worth the entire enrollment fee. Comprehensive and practical.",1
+"Instructor responded to every question within hours. Rarely seen that level of support in online education.",1
+"Loved how the course built intuition first, then math. Made the equations actually mean something.",1
+"The assignments were designed brilliantly — each one reinforced exactly what the lecture introduced.",1
+"Course materials are polished and professional. Clearly a lot of thought went into structuring the content.",1
+"The capstone project gave me something real to show employers. My GitHub now has actual ML projects.",1
+"The data preprocessing section was thorough — most courses skip the messy reality of raw data, this one doesn't.",1
+"I came in knowing Python basics and left capable of building production ML pipelines. Incredible transformation.",1
+"The community forums are active and supportive. Peers helped me debug issues the instructors hadn't even covered.",1
+"Very impressed with the depth on model evaluation — precision, recall, F1 tradeoffs are now second nature.",1
+"The course was honest about limitations of each algorithm, which I appreciated. No overselling.",1
+"Support resources were excellent — recorded sessions, slides, and notebooks all available after each class.",1
+"The pace was fast but manageable. If you do the homework, you keep up.",1
+"Genuinely enjoyed every session. That's rare for a technical course this dense.",1
+"Real-world datasets made a huge difference — working with actual messy data prepared me for industry.",1
+"The logistic regression deep-dive was the best explanation I've found anywhere, including textbooks.",1
+"Instructor had strong industry background, which showed — every example connected to real workflows.",1
+"The course covered both theory and implementation, which most ML courses get wrong in one direction.",1
+"I've taken five ML courses and this is the only one where I felt genuinely prepared after finishing.",1
+"The TF-IDF explanation with worked examples finally made feature engineering click for me.",1
+"Weekly check-ins kept me accountable. The structure matched how I learn best.",1
+"Excellent coverage of scikit-learn pipelines — I now use them in every project at work.",1
+"The confusion matrix visualization exercise was simple but deeply effective for building evaluation intuition.",1
+"Challenging but rewarding. I grew more in this course than in a year of self-study.",1
+"Instructor had a gift for anticipating where students get confused and addressing it preemptively.",1
+"The course gave me the vocabulary to participate in ML discussions with senior engineers at my company.",1
+"Lab sessions were the highlight — guided problem solving with immediate feedback from the instructor.",1
+"The balance of breadth and depth was right. Covered a lot without becoming superficial.",1
+"One of the few courses that treats students as capable of handling complexity. Appreciated that respect.",1
+"The deployment section using Streamlit was practical and immediately applicable to my work.",1
+"I referred three colleagues after completing the program. That says everything.",1
+"The model interpretation section — examining feature weights — gave me insights I use in every analysis.",1
+"Well-paced, thoughtfully designed, and genuinely impactful. A standard other courses should aspire to.",1
+"Instructor's energy was infectious. I started sessions tired and left them energized.",1
+"Clear learning objectives at the start of each module kept me oriented throughout the course.",1
+"The cross-validation section prevented me from making the overfitting mistake I was about to make at work.",1
+"Notebook quality was exceptional — clean, well-commented, and reusable as templates.",1
+"The course respected my time. No filler, no repetition, no padding. Dense and valuable.",1
+"Finally understand why preprocessing matters more than model choice on small datasets. That insight alone was worth it.",1
+"The course structure was messy and it was hard to know what was being covered in each session.",0
+"Instructor moved too fast through foundational concepts and too slow through the parts I actually needed.",0
+"Lab sessions felt rushed — we were debugging setup issues for half the time instead of learning.",0
+"The curriculum felt outdated. No mention of modern tools or recent developments in the field.",0
+"I expected more depth on neural networks. Logistic regression is fine but the course over-indexed on basics.",0
+"The recordings were often unavailable after class, making it impossible to review missed content.",0
+"Instructor was knowledgeable but struggled to explain things clearly to beginners. A lot of jargon without context.",0
+"The dataset we worked with was trivially clean. Nothing prepared me for real-world messy data.",0
+"Career support was practically non-existent — a single session with generic resume advice.",0
+"The pace was inconsistent. Some topics flew by, others were belabored well past the point of usefulness.",0
+"Technical issues during live sessions were frequent and disrupted the learning flow significantly.",0
+"I still don't feel confident building a model independently after finishing the course.",0
+"The project felt like busywork rather than genuine learning — too much repetition of already-covered concepts.",0
+"The community forum was largely inactive. Peer questions went unanswered for days.",0
+"Several notebooks had errors that were never corrected, leading to confusion during practice.",0
+"The evaluation metrics section was superficial — accuracy was emphasized but the nuances of precision/recall were glossed over.",0
+"No real guidance on how to handle imbalanced datasets, which is practically the most common scenario.",0
+"Support tickets took over a week to receive a response. Unacceptable for a paid course.",0
+"The course advertised end-to-end deployment but the Streamlit section was two slides and a demo.",0
+"The gap between what was taught and what the assignments demanded felt unreasonably large.",0
+"Repetitive lecture structure made it hard to stay engaged past the first hour of each session.",0
+"The instructor seemed unprepared for questions that deviated from the prepared slides.",0
+"Content felt copy-pasted from other ML courses without meaningful adaptation for this cohort.",0
+"The Python prerequisite was said to be 'basics only' but several sessions assumed intermediate skills.",0
+"The course materials were disorganized — finding a specific topic required searching across five folders.",0
+"Promised guest lectures from industry practitioners never materialized.",0
+"Notebook execution environments were inconsistent. Code that worked in class crashed on my machine.",0
+"The model training section skipped cross-validation entirely, which led to embarrassing overfitting mistakes later.",0
+"Several students raised the same concern about pacing multiple times with no adjustment from the instructor.",0
+"After completing the course I still had to spend weeks self-studying to be useful in an actual ML role.",0
+"The final project grading felt arbitrary — no rubric was shared and feedback was minimal.",0
+"The course tried to cover too much too quickly, resulting in shallow treatment of every topic.",0
+"I found better explanations for most of this content on YouTube, for free.",0
+"The instructor's industry experience didn't translate into effective teaching. Knowing and explaining are different skills.",0
+"Expected community and collaboration; got a one-way lecture series with minimal interaction.",0
+"The stopword removal discussion was too brief to understand when and why to deviate from defaults.",0
+"Time spent on administrative topics could have been used for additional hands-on ML practice.",0
+"The course was decent but I'm not sure the tuition was justified given freely available alternatives.",0
+"The stemming vs. lemmatization comparison was confusing — needed more concrete examples with real text.",0
+"Too much theoretical framing, not enough 'here's how you actually do this in practice.'",0
+"The final weeks felt rushed, as if the course ran out of time for the topics it had promised to cover.",0
+"I had to look up basic numpy operations constantly — the prerequisite knowledge wasn't clearly communicated.",0
+"The model interpretation section was interesting but so brief it left more questions than it answered.",0
+"The course structure was decent enough, though some topics needed more time to fully sink in.",1
+"Solid fundamentals coverage, even if the advanced sections could have gone deeper on certain algorithms.",1
+"Good course overall, with room to improve the career services component for students in non-tech cities.",0
+"The preprocessing pipeline was well-taught. Some of the later model evaluation content felt less polished.",1
+"A rewarding experience on balance, though the technical environment setup was needlessly frustrating at the start.",1
+"The labs were strong. The recorded lectures were inconsistent in quality but useful when they worked.",1
+"Not the cheapest option but the project quality justifies the investment for most students.",1
+"Better than I expected going in, even if some sessions clearly needed more preparation time.",1
+"The NLP content was excellent. The ML breadth sections were noticeably thinner and could be expanded.",1
+"Finished the course feeling capable of the basics. Getting to advanced work will require additional study.",1
+"Reasonable course for the price point. The community could be more active and structured.",1
+"More nuanced than I expected — genuinely wrestled with some of the material, which is a good sign.",1
+"The course neither fully lived up to its marketing nor failed to deliver value. A measured recommendation.",0
+"I would take another course from this program, which is the most honest endorsement I can give.",1
+"The experience was mixed. Strong technical content, weaker soft skills and career integration.",0
+"If you go in with realistic expectations and supplement with outside reading, you'll get real value.",1
+"The instructor's passion for the subject came through, even when the explanations didn't land perfectly.",1
+"Not without flaws, but more right than wrong. Worth it for students committed to doing the work.",1

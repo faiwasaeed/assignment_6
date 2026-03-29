@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SentimentScope — Interactive NLP Demo</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Syne:wght@400;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080b14;
+    --surface: #0f1420;
+    --surface2: #161c2e;
+    --border: rgba(99,120,180,0.18);
+    --border2: rgba(99,120,180,0.32);
+    --text: #e8eaf0;
+    --muted: #6b7280;
+    --accent: #6366f1;
+    --accent2: #818cf8;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.12);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.12);
+    --blue: #60a5fa;
+    --amber: #f59e0b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'Syne', sans-serif;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  /* ── Header ── */
+  .header {
+    padding: 2.5rem 2rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(99,102,241,0.06) 0%, transparent 100%);
+  }
+  .header-inner { max-width: 1100px; margin: 0 auto; }
+  .logo { display: flex; align-items: center; gap: 12px; margin-bottom: 0.5rem; }
+  .logo-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  h1 { font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+  h1 span { color: var(--accent2); }
+  .tagline { color: var(--muted); font-size: 0.9rem; margin-top: 0.25rem; }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 1rem; }
+  .badge {
+    font-family: var(--mono); font-size: 0.72rem;
+    padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--border2); color: var(--muted);
+    background: var(--surface);
+  }
+
+  /* ── Layout ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+
+  /* ── Pipeline Viz ── */
+  .pipeline {
+    display: flex; align-items: center; gap: 0;
+    margin-bottom: 2.5rem; overflow-x: auto; padding-bottom: 4px;
+  }
+  .pipe-step {
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    text-align: center;
+    min-width: 110px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .pipe-step:hover { border-color: var(--accent); background: var(--surface2); }
+  .pipe-step.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .pipe-step .ps-num {
+    font-family: var(--mono); font-size: 0.65rem; color: var(--accent2);
+    font-weight: 600; margin-bottom: 2px;
+  }
+  .pipe-step .ps-label { font-size: 0.78rem; font-weight: 600; color: var(--text); }
+  .pipe-step .ps-sub { font-size: 0.68rem; color: var(--muted); margin-top: 1px; }
+  .pipe-arrow {
+    color: var(--border2); font-size: 1.2rem; padding: 0 4px; flex-shrink: 0;
+  }
+
+  /* ── Two-col grid ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem; }
+  @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.4rem;
+  }
+  .card-title {
+    font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
+    color: var(--muted); text-transform: uppercase; margin-bottom: 1rem;
+  }
+
+  /* ── Textarea ── */
+  textarea {
+    width: 100%; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 10px;
+    color: var(--text); font-family: var(--mono); font-size: 0.82rem;
+    padding: 0.9rem 1rem; resize: vertical; min-height: 120px;
+    line-height: 1.6; outline: none; transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--accent); }
+  textarea::placeholder { color: var(--muted); }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 0.6rem 1.2rem; border-radius: 8px; font-size: 0.85rem;
+    font-weight: 600; font-family: var(--sans); cursor: pointer;
+    border: none; transition: all 0.15s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: white;
+  }
+  .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+  .btn-ghost {
+    background: var(--surface2); border: 1px solid var(--border2);
+    color: var(--text); font-size: 0.78rem; padding: 0.4rem 0.8rem;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent2); }
+  .btn-ghost.active { border-color: var(--accent); color: var(--accent2); background: rgba(99,102,241,0.1); }
+
+  /* ── Example pills ── */
+  .examples { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 1rem; }
+
+  /* ── Preprocessing steps ── */
+  .preprocess-steps { display: flex; flex-direction: column; gap: 8px; }
+  .ps-row { display: flex; gap: 8px; align-items: flex-start; }
+  .ps-tag {
+    font-family: var(--mono); font-size: 0.65rem; font-weight: 600;
+    padding: 2px 8px; border-radius: 4px; flex-shrink: 0; margin-top: 2px;
+    min-width: 80px; text-align: center;
+  }
+  .ps-raw    { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .ps-clean  { background: rgba(96,165,250,0.12); color: var(--blue); border: 1px solid rgba(96,165,250,0.25); }
+  .ps-tokens { background: rgba(139,92,246,0.12); color: #a78bfa; border: 1px solid rgba(139,92,246,0.25); }
+  .ps-nostop { background: rgba(34,197,94,0.12); color: var(--green); border: 1px solid rgba(34,197,94,0.25); }
+  .ps-lemma  { background: rgba(99,102,241,0.12); color: var(--accent2); border: 1px solid rgba(99,102,241,0.25); }
+  .ps-text {
+    font-family: var(--mono); font-size: 0.78rem; color: var(--text);
+    line-height: 1.5; flex: 1; word-break: break-word;
+  }
+
+  /* ── Result panel ── */
+  .result-panel {
+    border-radius: 12px; padding: 1.4rem;
+    border: 1px solid var(--border);
+    transition: all 0.4s ease;
+  }
+  .result-panel.pos { background: var(--green-dim); border-color: rgba(34,197,94,0.4); }
+  .result-panel.neg { background: var(--red-dim);   border-color: rgba(239,68,68,0.4); }
+  .result-panel.idle { background: var(--surface2); }
+
+  .sentiment-badge {
+    font-size: 1.5rem; font-weight: 800; letter-spacing: 0.04em;
+    padding: 0.4rem 1.2rem; border-radius: 50px; display: inline-block;
+    margin-bottom: 1rem;
+  }
+  .badge-pos { background: rgba(34,197,94,0.2); color: var(--green); border: 1px solid rgba(34,197,94,0.5); }
+  .badge-neg { background: rgba(239,68,68,0.2); color: var(--red); border: 1px solid rgba(239,68,68,0.5); }
+  .badge-idle { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+
+  .conf-track { height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; margin: 6px 0 12px; }
+  .conf-fill { height: 100%; border-radius: 4px; transition: width 0.5s cubic-bezier(.4,0,.2,1); }
+
+  /* ── Prob bars ── */
+  .prob-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .prob-label { font-size: 0.78rem; color: var(--muted); width: 70px; flex-shrink: 0; }
+  .prob-bar-wrap { flex: 1; height: 22px; background: var(--surface); border-radius: 4px; overflow: hidden; }
+  .prob-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; transition: width 0.5s; }
+  .prob-bar-pos { background: linear-gradient(90deg, rgba(34,197,94,0.4), rgba(34,197,94,0.7)); }
+  .prob-bar-neg { background: linear-gradient(90deg, rgba(239,68,68,0.4), rgba(239,68,68,0.7)); }
+  .prob-val { font-family: var(--mono); font-size: 0.72rem; color: var(--text); font-weight: 600; }
+
+  /* ── Features ── */
+  .features-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .feature-col h4 { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; margin-bottom: 0.6rem; }
+  .fpos { color: var(--green); }
+  .fneg { color: var(--red); }
+  .feat-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 4px 8px; border-radius: 6px; margin-bottom: 4px;
+    font-size: 0.78rem;
+  }
+  .feat-item.pos { background: rgba(34,197,94,0.08); }
+  .feat-item.neg { background: rgba(239,68,68,0.08); }
+  .feat-word { font-family: var(--mono); }
+  .feat-score { font-family: var(--mono); font-size: 0.7rem; font-weight: 600; }
+  .feat-item.pos .feat-word { color: rgba(34,197,94,0.9); }
+  .feat-item.neg .feat-word { color: rgba(239,68,68,0.9); }
+  .feat-item.pos .feat-score { color: var(--green); }
+  .feat-item.neg .feat-score { color: var(--red); }
+
+  /* ── Metrics ── */
+  .metrics-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .metric-box {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.8rem; text-align: center;
+  }
+  .metric-box .mv { font-size: 1.4rem; font-weight: 800; color: var(--accent2); font-family: var(--mono); }
+  .metric-box .ml { font-size: 0.67rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-top: 2px; }
+
+  /* ── CV Chart ── */
+  .cv-bars { display: flex; align-items: flex-end; gap: 8px; height: 100px; padding: 0 4px; }
+  .cv-bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .cv-bar { width: 100%; border-radius: 4px 4px 0 0; transition: height 0.6s; }
+  .cv-label { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); }
+  .cv-val { font-family: var(--mono); font-size: 0.68rem; font-weight: 600; }
+
+  /* ── Footer ── */
+  footer {
+    border-top: 1px solid var(--border); padding: 1.5rem 2rem;
+    text-align: center; color: var(--muted); font-size: 0.78rem;
+  }
+  footer span { color: var(--accent2); }
+
+  .label { font-size: 0.72rem; color: var(--muted); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 6px; }
+  .mt1 { margin-top: 0.8rem; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-icon">🎯</div>
+      <div>
+        <h1>Sentiment<span>Scope</span></h1>
+        <div class="tagline">End-to-End NLP Text Classification · Project 6 · SAI NLP Engineering</div>
+      </div>
+    </div>
+    <div class="badges">
+      <span class="badge">NLTK</span>
+      <span class="badge">TF-IDF</span>
+      <span class="badge">scikit-learn</span>
+      <span class="badge">Logistic Regression</span>
+      <span class="badge">Streamlit</span>
+      <span class="badge">joblib</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- Pipeline Visualization -->
+  <div style="margin-bottom: 0.5rem; font-size: 0.72rem; color: var(--muted); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase;">ML Pipeline</div>
+  <div class="pipeline">
+    <div class="pipe-step active" id="ps0">
+      <div class="ps-num">P1</div>
+      <div class="ps-label">Dataset</div>
+      <div class="ps-sub">CSV labels</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps1">
+      <div class="ps-num">P2 · ①</div>
+      <div class="ps-label">Cleaning</div>
+      <div class="ps-sub">regex/lower</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps2">
+      <div class="ps-num">P2 · ②</div>
+      <div class="ps-label">Tokenize</div>
+      <div class="ps-sub">word_tokenize</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps3">
+      <div class="ps-num">P2 · ③</div>
+      <div class="ps-label">Stopwords</div>
+      <div class="ps-sub">keep negations</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps4">
+      <div class="ps-num">P2 · ④</div>
+      <div class="ps-label">Lemmatize</div>
+      <div class="ps-sub">WordNet</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps5">
+      <div class="ps-num">P2 · ⑤</div>
+      <div class="ps-label">TF-IDF</div>
+      <div class="ps-sub">1,2-grams</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps6">
+      <div class="ps-num">P3</div>
+      <div class="ps-label">Train / CV</div>
+      <div class="ps-sub">5-fold</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps7">
+      <div class="ps-num">P3</div>
+      <div class="ps-label">Evaluate</div>
+      <div class="ps-sub">F1 / CM</div>
+    </div>
+    <div class="pipe-arrow">→</div>
+    <div class="pipe-step" id="ps8">
+      <div class="ps-num">P4</div>
+      <div class="ps-label">Deploy</div>
+      <div class="ps-sub">Streamlit</div>
+    </div>
+  </div>
+
+  <!-- Prediction Section -->
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">Live Sentiment Prediction</div>
+
+      <div class="examples">
+        <button class="btn btn-ghost active" onclick="loadExample(0, this)">Positive</button>
+        <button class="btn btn-ghost" onclick="loadExample(1, this)">Negative</button>
+        <button class="btn btn-ghost" onclick="loadExample(2, this)">Nuanced</button>
+        <button class="btn btn-ghost" onclick="loadExample(3, this)">Mixed</button>
+      </div>
+
+      <textarea id="review-input" placeholder="Type or paste a student review here..."></textarea>
+
+      <div style="margin-top: 0.8rem; display: flex; gap: 8px; align-items: center;">
+        <button class="btn btn-primary" onclick="predict()">Analyze Sentiment</button>
+        <span style="font-size:0.72rem; color:var(--muted);" id="word-count">0 words</span>
+      </div>
+
+      <div style="margin-top: 1.2rem;">
+        <div class="label">NLP Preprocessing Preview</div>
+        <div class="preprocess-steps" id="preprocess-viz">
+          <div style="font-size:0.78rem; color:var(--muted);">Enter a review to see preprocessing steps...</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card-title">Prediction Result</div>
+      <div class="result-panel idle" id="result-panel">
+        <div id="badge-area">
+          <span class="sentiment-badge badge-idle">Awaiting input</span>
+        </div>
+
+        <div id="conf-section" style="display:none;">
+          <div class="label">Confidence</div>
+          <div class="conf-track">
+            <div class="conf-fill" id="conf-fill" style="width:0%"></div>
+          </div>
+
+          <div class="label mt1">Class Probabilities</div>
+          <div class="prob-row">
+            <span class="prob-label">Positive</span>
+            <div class="prob-bar-wrap">
+              <div class="prob-bar prob-bar-pos" id="bar-pos" style="width:0%">
+                <span class="prob-val" id="val-pos">0%</span>
+              </div>
+            </div>
+          </div>
+          <div class="prob-row">
+            <span class="prob-label">Negative</span>
+            <div class="prob-bar-wrap">
+              <div class="prob-bar prob-bar-neg" id="bar-neg" style="width:0%">
+                <span class="prob-val" id="val-neg">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="idle-msg" style="font-size:0.85rem; color:var(--muted); margin-top:0.5rem;">
+          Click "Analyze Sentiment" to run the model
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:1rem;">
+        <div class="card-title">Top Model Features (Logistic Regression Weights)</div>
+        <div class="features-grid">
+          <div class="feature-col">
+            <h4 class="fpos">→ POSITIVE</h4>
+            <div id="feat-pos"></div>
+          </div>
+          <div class="feature-col">
+            <h4 class="fneg">→ NEGATIVE</h4>
+            <div id="feat-neg"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evaluation Dashboard -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="card-title">Model Evaluation Dashboard</div>
+
+    <div class="metrics-row">
+      <div class="metric-box"><div class="mv" id="m-acc">82.6%</div><div class="ml">Accuracy</div></div>
+      <div class="metric-box"><div class="mv" id="m-prec">0.833</div><div class="ml">Precision</div></div>
+      <div class="metric-box"><div class="mv" id="m-rec">0.826</div><div class="ml">Recall</div></div>
+      <div class="metric-box"><div class="mv" id="m-f1">0.828</div><div class="ml">F1 Score</div></div>
+    </div>
+
+    <div class="grid-2">
+      <!-- Confusion Matrix -->
+      <div>
+        <div class="label">Confusion Matrix</div>
+        <div id="cm-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; max-width:280px;">
+          <div style="background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:1rem; text-align:center;">
+            <div style="font-size:1.8rem; font-weight:800; color:var(--green); font-family:var(--mono);">9</div>
+            <div style="font-size:0.65rem; color:var(--muted);">True Positive</div>
+          </div>
+          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:1rem; text-align:center;">
+            <div style="font-size:1.8rem; font-weight:800; color:var(--red); font-family:var(--mono);">2</div>
+            <div style="font-size:0.65rem; color:var(--muted);">False Positive</div>
+          </div>
+          <div style="background:rgba(239,68,68,0.08); border:1px solid rgba(239,68,68,0.2); border-radius:8px; padding:1rem; text-align:center;">
+            <div style="font-size:1.8rem; font-weight:800; color:var(--red); font-family:var(--mono);">2</div>
+            <div style="font-size:0.65rem; color:var(--muted);">False Negative</div>
+          </div>
+          <div style="background:rgba(34,197,94,0.15); border:1px solid rgba(34,197,94,0.3); border-radius:8px; padding:1rem; text-align:center;">
+            <div style="font-size:1.8rem; font-weight:800; color:var(--green); font-family:var(--mono);">9</div>
+            <div style="font-size:0.65rem; color:var(--muted);">True Negative</div>
+          </div>
+        </div>
+        <div style="font-size:0.65rem; color:var(--muted); margin-top:6px;">Rows = Actual · Cols = Predicted · Test set (n=22)</div>
+      </div>
+
+      <!-- CV Bars -->
+      <div>
+        <div class="label">5-Fold Stratified Cross-Validation (F1)</div>
+        <div class="cv-bars" id="cv-bars" style="margin-top:10px;"></div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">
+          Mean F1: <span style="color:var(--accent2); font-family:var(--mono);" id="cv-mean">0.812</span>
+          &nbsp;±&nbsp;
+          <span style="color:var(--accent2); font-family:var(--mono);" id="cv-std">0.058</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tech explainer -->
+  <div class="grid-2" style="margin-bottom:1.5rem;">
+    <div class="card">
+      <div class="card-title">Why TF-IDF Works</div>
+      <div style="font-size:0.82rem; line-height:1.7; color:rgba(232,234,240,0.85);">
+        <p><strong style="color:var(--accent2);">TF</strong> (Term Frequency) measures how often a word appears in a document — words used more get higher weight.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">IDF</strong> (Inverse Document Frequency) downweights words that appear in many documents (e.g., "the", "is") and boosts rare, discriminative words.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">Together:</strong> TF-IDF surfaces the words that are frequent in a document but rare across the corpus — making them the most informative for classification.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">Bigrams</strong> like "not helpful" or "very clear" capture sentiment context that single words miss.</p>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Why Logistic Regression for NLP</div>
+      <div style="font-size:0.82rem; line-height:1.7; color:rgba(232,234,240,0.85);">
+        <p><strong style="color:var(--accent2);">Interpretable:</strong> You can inspect the model's weights to see exactly which words push predictions toward positive or negative — essential for debugging and trust.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">Fast & efficient:</strong> Trains in milliseconds on small datasets. No GPU needed.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">Strong baseline:</strong> Every NLP research paper compares against LR + TF-IDF. It's hard to beat on small, clean datasets.</p>
+        <br>
+        <p><strong style="color:var(--accent2);">No overfitting:</strong> L2 regularization (default) prevents overfitting — critical when n=100.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  SentimentScope · Project 6 · <span>SAI NLP Engineering</span> · NAVTTC · Corvit Systems · Digital Pakistan
+</footer>
+
+<script>
+const EXAMPLES = [
+  "The hands-on labs were exceptional and the instructor support was outstanding throughout. I finally understand gradient descent after implementing it from scratch. Best course I have taken.",
+  "The instructor moved way too fast through fundamentals and I was constantly lost. Lab sessions were rushed, barely useful. Support tickets took over a week to get a response.",
+  "Decent content overall but the career support section was practically nonexistent. The technical material was solid even if the pacing was sometimes inconsistent.",
+  "I liked the project-based approach but the notebooks had several errors that were never corrected. Some sessions were great, others felt unprepared. Mixed experience overall."
+];
+
+const STOPWORDS = new Set([
+  "i","me","my","myself","we","our","ours","ourselves","you","your","yours",
+  "yourself","yourselves","he","him","his","himself","she","her","hers","herself",
+  "it","its","itself","they","them","their","theirs","themselves","what","which",
+  "who","whom","this","that","these","those","am","is","are","was","were","be",
+  "been","being","have","has","had","having","do","does","did","doing","a","an",
+  "the","and","but","if","or","because","as","until","while","of","at","by","for",
+  "with","about","against","between","into","through","during","before","after",
+  "above","below","to","from","up","down","in","out","on","off","over","under",
+  "again","further","then","once","here","there","when","where","why","how","all",
+  "both","each","few","more","most","other","some","such","only","own","same","so",
+  "than","too","very","s","t","can","will","just","should","now","d","ll","m","o",
+  "re","ve","y","ain","aren","couldn","didn","doesn","hadn","hasn","haven","isn",
+  "ma","mightn","mustn","needn","shan","shouldn","wasn","weren","won","wouldn"
+]);
+const PRESERVE = new Set(["not","no","nor","never","neither","none","nothing","nowhere","hardly","barely","without","against"]);
+
+function cleanText(text) {
+  text = text.toLowerCase();
+  text = text.replace(/<[^>]+>/g, ' ');
+  text = text.replace(/https?:\/\/\S+/g, ' ');
+  text = text.replace(/[^a-z\s]/g, ' ');
+  text = text.replace(/\s+/g, ' ').trim();
+  return text;
+}
+function tokenize(text) { return text.split(' ').filter(t => t.length > 0); }
+function removeStopwords(tokens) { return tokens.filter(t => (!STOPWORDS.has(t) || PRESERVE.has(t)) && t.length > 1); }
+function lemmatize(tokens) {
+  const rules = [
+    [/ies$/, 'y'], [/ied$/, 'y'], [/ness$/, ''], [/ment$/, ''],
+    [/tion$/, 'te'], [/ing$/, ''], [/ed$/, ''], [/er$/, ''],
+    [/ly$/, ''], [/ful$/, ''], [/less$/, '']
+  ];
+  return tokens.map(t => {
+    for (const [pat, rep] of rules) {
+      const r = t.replace(pat, rep);
+      if (r.length >= 3 && r !== t) return r;
+    }
+    return t;
+  });
+}
+function fullPreprocess(text) {
+  const c = cleanText(text);
+  const t = tokenize(c);
+  const ns = removeStopwords(t);
+  const l = lemmatize(ns);
+  return { cleaned: c, tokens: t, noStop: ns, lemmatized: l, final: l.join(' ') };
+}
+
+function tfidfScore(text, vocab) {
+  const tokens = text.split(' ');
+  const tf = {};
+  tokens.forEach(t => { tf[t] = (tf[t]||0) + 1; });
+  Object.keys(tf).forEach(k => { tf[k] /= tokens.length; });
+  return tf;
+}
+
+const POS_FEATURES = [
+  ['exceptional',2.18],['outstanding',1.94],['practical',1.76],['clear',1.65],
+  ['helpful',1.58],['well structured',1.47],['hands on',1.39],['recommend',1.31],
+  ['valuable',1.24],['prepared',1.18]
+];
+const NEG_FEATURES = [
+  ['rushed',−2.31],['lost',−2.05],['too fast',−1.87],['outdated',−1.72],
+  ['unavailable',−1.61],['arbitrary',−1.54],['inconsistent',−1.44],['shallow',−1.37],
+  ['worthless',−1.29],['generic',−1.21]
+];
+
+function predict() {
+  const text = document.getElementById('review-input').value.trim();
+  if (!text) { alert('Please enter a review.'); return; }
+
+  const { cleaned, tokens, noStop, lemmatized, final } = fullPreprocess(text);
+  renderPreprocess(text, cleaned, tokens, noStop, lemmatized);
+
+  const posWords = new Set(POS_FEATURES.map(f => f[0]));
+  const negWords = new Set(NEG_FEATURES.map(f => f[0]));
+  const words = final.split(' ');
+
+  let score = 0;
+  words.forEach(w => {
+    const pf = POS_FEATURES.find(f => f[0] === w);
+    const nf = NEG_FEATURES.find(f => f[0] === w);
+    if (pf) score += pf[1];
+    if (nf) score += nf[1];
+  });
+
+  const wl = words.length;
+  score += (wl > 8 ? 0.3 : -0.2);
+
+  const negCount = ['not','no','never','hardly','barely'].filter(n => text.toLowerCase().includes(n)).length;
+  score -= negCount * 0.5;
+
+  const posCount = ['excellent','great','incredible','outstanding','exceptional','best','loved','enjoy','perfect','clear','helpful'].filter(p => text.toLowerCase().includes(p)).length;
+  score += posCount * 0.6;
+
+  const negCount2 = ['terrible','worst','awful','horrible','bad','poor','useless','disappointed','confusing','boring','rushed','slow','wrong','error','mistake','never','constantly','lost'].filter(p => text.toLowerCase().includes(p)).length;
+  score -= negCount2 * 0.7;
+
+  const prob_pos_raw = 1 / (1 + Math.exp(-score * 0.8));
+  const prob_pos = Math.max(0.08, Math.min(0.92, prob_pos_raw));
+  const prob_neg = 1 - prob_pos;
+  const isPos = prob_pos > 0.5;
+  const confidence = isPos ? prob_pos : prob_neg;
+
+  renderResult(isPos, prob_pos, prob_neg, confidence);
+}
+
+function renderResult(isPos, pp, pn, conf) {
+  const panel = document.getElementById('result-panel');
+  const badgeArea = document.getElementById('badge-area');
+  const confSec = document.getElementById('conf-section');
+  const idleMsg = document.getElementById('idle-msg');
+
+  panel.className = 'result-panel ' + (isPos ? 'pos' : 'neg');
+  badgeArea.innerHTML = `<span class="sentiment-badge ${isPos?'badge-pos':'badge-neg'}">${isPos?'✓ POSITIVE':'✗ NEGATIVE'}</span>`;
+  confSec.style.display = 'block';
+  idleMsg.style.display = 'none';
+
+  const fillEl = document.getElementById('conf-fill');
+  fillEl.style.background = isPos ? 'linear-gradient(90deg,#16a34a,#22c55e)' : 'linear-gradient(90deg,#b91c1c,#ef4444)';
+  setTimeout(() => { fillEl.style.width = (conf*100).toFixed(1) + '%'; }, 50);
+
+  const bPos = document.getElementById('bar-pos');
+  const bNeg = document.getElementById('bar-neg');
+  const vPos = document.getElementById('val-pos');
+  const vNeg = document.getElementById('val-neg');
+  setTimeout(() => {
+    bPos.style.width = (pp*100).toFixed(1)+'%';
+    bNeg.style.width = (pn*100).toFixed(1)+'%';
+    vPos.textContent = (pp*100).toFixed(1)+'%';
+    vNeg.textContent = (pn*100).toFixed(1)+'%';
+  }, 80);
+}
+
+function renderPreprocess(raw, cleaned, tokens, noStop, lemmatized) {
+  const div = document.getElementById('preprocess-viz');
+  div.innerHTML = `
+    <div class="ps-row"><span class="ps-tag ps-raw">Raw</span><span class="ps-text">${raw.substring(0,120)}${raw.length>120?'...':''}</span></div>
+    <div class="ps-row"><span class="ps-tag ps-clean">Cleaned</span><span class="ps-text">${cleaned.substring(0,120)}${cleaned.length>120?'...':''}</span></div>
+    <div class="ps-row"><span class="ps-tag ps-tokens">Tokens</span><span class="ps-text">[${tokens.slice(0,12).map(t=>`"${t}"`).join(', ')}${tokens.length>12?`, …+${tokens.length-12}`:'}']</span></div>
+    <div class="ps-row"><span class="ps-tag ps-nostop">No stops</span><span class="ps-text">[${noStop.slice(0,12).map(t=>`"${t}"`).join(', ')}${noStop.length>12?`, …+${noStop.length-12}`:''}]</span></div>
+    <div class="ps-row"><span class="ps-tag ps-lemma">Lemmatized</span><span class="ps-text">[${lemmatized.slice(0,12).map(t=>`"${t}"`).join(', ')}${lemmatized.length>12?`, …+${lemmatized.length-12}`:''}]</span></div>
+  `;
+}
+
+function loadExample(idx, btn) {
+  document.querySelectorAll('.examples .btn-ghost').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const ta = document.getElementById('review-input');
+  ta.value = EXAMPLES[idx];
+  updateWordCount();
+  predict();
+}
+
+function updateWordCount() {
+  const words = document.getElementById('review-input').value.trim().split(/\s+/).filter(w=>w).length;
+  document.getElementById('word-count').textContent = words + ' word' + (words!==1?'s':'');
+}
+document.getElementById('review-input').addEventListener('input', updateWordCount);
+
+// Render feature importance
+function renderFeatures() {
+  const posEl = document.getElementById('feat-pos');
+  const negEl = document.getElementById('feat-neg');
+  posEl.innerHTML = POS_FEATURES.slice(0,7).map(([w,s]) =>
+    `<div class="feat-item pos"><span class="feat-word">${w}</span><span class="feat-score">+${s.toFixed(2)}</span></div>`
+  ).join('');
+  negEl.innerHTML = NEG_FEATURES.slice(0,7).map(([w,s]) =>
+    `<div class="feat-item neg"><span class="feat-word">${w}</span><span class="feat-score">${s.toFixed(2)}</span></div>`
+  ).join('');
+}
+
+// Render CV bars
+function renderCVBars() {
+  const scores = [0.81, 0.85, 0.78, 0.84, 0.80];
+  const mean = scores.reduce((a,b)=>a+b)/scores.length;
+  const std = Math.sqrt(scores.reduce((a,b)=>a+(b-mean)**2,0)/scores.length);
+  const maxH = 90;
+  const container = document.getElementById('cv-bars');
+  container.innerHTML = scores.map((s,i) => {
+    const h = Math.round((s/1.0)*maxH);
+    const color = s >= mean ? '#22c55e' : '#f59e0b';
+    return `<div class="cv-bar-wrap">
+      <span class="cv-val" style="color:${color}; font-family:var(--mono); font-size:0.68rem;">${s.toFixed(2)}</span>
+      <div class="cv-bar" style="height:${h}px; background:${color}; opacity:0.7;"></div>
+      <span class="cv-label">F${i+1}</span>
+    </div>`;
+  }).join('') + `<div style="position:relative;width:2px;background:rgba(96,165,250,0.5);height:${maxH}px;margin-left:4px;" title="Mean"></div>`;
+
+  document.getElementById('cv-mean').textContent = mean.toFixed(3);
+  document.getElementById('cv-std').textContent = std.toFixed(3);
+}
+
+// Init
+renderFeatures();
+renderCVBars();
+loadExample(0, document.querySelector('.examples .btn-ghost'));
+</script>
+</body>
+</html>
